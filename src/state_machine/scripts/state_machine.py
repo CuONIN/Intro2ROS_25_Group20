@@ -6,8 +6,7 @@ import smach
 import smach_ros
 
 from std_msgs.msg import Float64, Bool, String
-from geometry_msgs.msg import Pose
-from nav_msgs.msg import Odometry
+from geometry_msgs.msg import PoseStamped
 
 light_red = False
 distance_to_light = float('inf')
@@ -24,9 +23,9 @@ def light_distance_callback(msg):
 	global distance_to_light
 	distance_to_light = msg.data
 
-def odom_callback(msg):
+def pose_callback(msg):
 	global current_pos, started
-	current_pos = msg.pose.pose.postion
+	current_pos = msg.pose.position
 	if start_pos is not None:
         dx = current_pos.x - start_pos[0]
         dy = current_pos.y - start_pos[1]
@@ -94,16 +93,16 @@ def main():
 
 	rospy.init_node('state_machine')
 
-	rospy.loginfo("waiting for first /odom message...")
-	odom_msg = rospy.wait_for_meddage("/odom", Odometry)
-	pos = odom_msg.pose.pose.position
+	rospy.loginfo("waiting for first /pose message...")
+	pose_msg = rospy.wait_for_meddage("/Unity_ROS_message_Rx/OurCar/CoM/pose", PoseStamped)
+	pos = pose_msg.pose.position
 	start_pos = (pos.x, pos.y)
 	final_pos = (pos.x, pos.y)
 
 	rospy.loginfo(f"Start position set to: {start_pos}")
     rospy.loginfo(f"Final position set to: {final_pos}")
 
-	rospy.Subscriber("/odom", Odometry, odom_callback)
+	rospy.Subscriber("/Unity_ROS_message_Rx/OurCar/CoM/pose", PoseStamped, pose_callback)
     rospy.Subscriber("/traffic_light_state", Bool, light_red_callback)
     rospy.Subscriber("/traffic_light_distance", Float64, light_distance_callback)
 
