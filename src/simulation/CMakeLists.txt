@@ -22,6 +22,8 @@ find_package(catkin REQUIRED COMPONENTS
 	image_transport
         cv_bridge
         message_generation
+        eigen_conversions
+        tf_conversions
 	)
 
 add_message_files(
@@ -34,7 +36,10 @@ generate_messages(
 )
 
 catkin_package(CATKIN_DEPENDS
-        message_runtime        
+        message_runtime 
+        tf
+        eigen_conversions
+        tf_conversions       
 )
 
 include(ExternalProject)
@@ -57,10 +62,12 @@ add_subdirectory(tcpimage)
 add_executable(unity_TCP_stream_receiver src/unity_TCP_stream_receiver.cpp)
 add_executable(ROS_command_transmitter src/ROS_command_transmitter.cpp)
 add_executable(JSON_param_reader src/JSON_param_reader.cpp)
+add_executable(odometry_simulator_node src/odometry_simulator_node.cpp )
 
 target_link_libraries(unity_TCP_stream_receiver ${catkin_LIBRARIES} tcpstreamreader tcpimage)
 target_link_libraries(ROS_command_transmitter ${catkin_LIBRARIES} socket++ -pthread)
 target_link_libraries(JSON_param_reader  ${catkin_LIBRARIES})
+target_link_libraries(odometry_simulator_node ${catkin_LIBRARIES})
 
 add_dependencies(ROS_command_transmitter libsocket ${catkin_EXPORTED_TARGETS})
 

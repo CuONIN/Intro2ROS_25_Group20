@@ -1,0 +1,5 @@
+<launch>
+    <node pkg = "waypoint_manager" type = "waypoint_manager_server" name = "waypoint_manager_server" output = "screen"/>
+    <arg name="node_start_delay" default="1.0" />  
+    <node pkg = "waypoint_manager" type = "waypoint_manager_client" name = "waypoint_manager_client" output = "screen" launch-prefix="bash -c 'sleep $(arg node_start_delay); $0 $@' " />
+</launch>

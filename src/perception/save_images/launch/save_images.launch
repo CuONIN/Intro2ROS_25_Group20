@@ -1,0 +1,5 @@
+<launch>
+  <!-- Node to save images -->
+  <node name="image_saver" pkg="save_images" type="save_images_node">
+  </node>
+</launch>

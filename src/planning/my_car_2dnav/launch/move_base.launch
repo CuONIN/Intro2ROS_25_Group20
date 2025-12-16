@@ -1,0 +1,24 @@
+<launch>
+
+   <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">
+    <rosparam file="$(find my_car_2dnav)/param/costmap_common_params.yaml" command="load" ns="global_costmap" /> 
+    <rosparam file="$(find my_car_2dnav)/param/costmap_common_params.yaml" command="load" ns="local_costmap" />
+    <rosparam file="$(find my_car_2dnav)/param/local_costmap_params.yaml" command="load" />
+    <rosparam file="$(find my_car_2dnav)/param/global_costmap_params.yaml" command="load" /> 
+    <rosparam file="$(find my_car_2dnav)/param/base_local_planner_params.yaml" command="load" />
+    <rosparam file="$(find my_car_2dnav)/param/global_planner_params.yaml" command="load" />
+
+    <rosparam file="$(find my_car_2dnav)/param/static_map_params.yaml" command="load" ns="global_costmap/static_layer" />
+    <rosparam file="$(find my_car_2dnav)/param/static_map_params.yaml" command="load" ns="local_costmap/static_layer" />
+
+    <param name="base_global_planner" value="waypoint_global_planner/WaypointGlobalPlanner"/> 
+    <!-- <param name="planner_frequency" value="1.0" />
+    <param name="planner_patience" value="5.0" /> -->
+
+    <param name="base_local_planner" value="teb_local_planner/TebLocalPlannerROS" />
+    <param name="controller_frequency" value="15.0" />
+    <!-- <param name="controller_patience" value="15.0" /> -->
+
+ </node>
+
+</launch> 

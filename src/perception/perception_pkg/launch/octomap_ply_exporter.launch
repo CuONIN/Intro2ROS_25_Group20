@@ -1,0 +1,34 @@
+<launch>
+    <node pkg="perception_pkg" type="octomap_ply_exporter" name="octomap_ply_exporter" output="screen">
+        <!-- Output directory for PLY files -->
+        <param name="output_dir" value="$(env HOME)/octomap_exports" />
+        
+        <!-- Prefix for output files -->
+        <param name="file_prefix" value="octomap" />
+        
+        <!-- Auto export when octomap is updated (set to true for continuous export) -->
+        <param name="auto_export" value="false" />
+        
+        <!-- Minimum occupancy probability to export (0.0 to 1.0) -->
+        <param name="min_occupancy" value="0.5" />
+    </node>
+</launch>
+
+<!-- 
+Usage:
+1. Launch the exporter:
+   roslaunch perception_pkg octomap_ply_exporter.launch
+
+2. Manual export via service:
+   rosservice call /export_octomap_ply
+
+3. Auto export (set auto_export to true in launch file)
+
+The PLY files will be saved to ~/octomap_exports/ with timestamp.
+They can be opened in:
+- MeshLab
+- CloudCompare  
+- Blender
+- ParaView
+- Any PLY viewer
+-->

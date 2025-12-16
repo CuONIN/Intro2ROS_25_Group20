@@ -1,93 +1,135 @@
-# Intro2ROS_25_Group20
+
+# Introduction to ROS SS2025 – Project Autonomous Driving - Group 20
+This is the repo for group project autonomous driving of group 20 the lecture **Introduction to ROS** in summer semester 2025.
+See our report [here](docs/i2ros_25_group20_report.pdf).
+
+## Overview 
+### Rosgraph of the whole workspace:
+![ROS Graph Overview](docs/figures/rosgraph.png)
+### Assignments of Tasks and used external packages
+![Tasks Table](docs/figures/assignment_table.png)
+
+###  Completed Tasks
+In this project, we are fulfilling all the requirements and without the help of semantic camera:
+
+- ✅ Successfully working perception pipeline 
+- ✅ Successfully working path planning 
+- ✅ Successfully working trajectory planning 
+- ✅ Successfully avoiding other cars
+- ✅ Successfully stopping/driving at street lights
+- ✅ Time to complete the mission ~570s
+- ✅ Solving the problem **without using a semantic camera** (Use yolov8-model to detect the state of traffic lights.)
 
 
+## Repository Structure
+This repository contains several ROS packages organized by functionality:
 
-## Getting started
+- **`perception/`** 
+  - `perception_pkg/` - Package about processing depth images to occupancy maps.
+    - `octomap_ply_exporter` - Export the occupancy grid from octomap as PLY/BT file.
+  - `yolov8_ros/` - Traffic light detection using YOLOv8
+    - `yolov8_trafficLight_ros.py` - Detects traffic light states and calculates distances
+  - `perception_msgs/` - Custom message definitions for perception data
+  - `save_images/` - RGB-Image saving utilities for data collection
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- **`state_machine/`** 
+  - `state_machine_v2.py` - State machine with traffic light decision logic including signal deboucing
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **`planning/`** - Path and trajectory planning
+  - `waypoint_manager/` - Waypoint management system
+    - `waypoint_manager_server` - Provides waypoint services to other nodes
+    - `waypoint_manager_client` - Requests and manages waypoints
+  - `waypoint-global-planner/` - Global path planning
+    - `waypoint_global_planner` - Custom global planner plugin for move_base
+  - `my_car_2dnav/` - 2D navigation stack configuration for move_base with TEB local planner
 
-## Add your files
+- **`dummy_controller/`** - Vehicle control interface
+  - `dummy_controller_node` - PID-based vehicle controller that translates cmd_vel commands to Unity VehicleControl messages, implements Ackermann steering model and integrates with state machine for DRIVE/STOP/FINAL states
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- **`simulation/`** - Unity-based simulation environment
+  - Contains launch files, configuration scripts, and Unity integration logic
+  - `odometry_simulator_node` - Converts Unity ground truth pose/twist to noisy ROS odometry messages with configurable Gaussian noise, publishes /odom topic and TF transforms
 
+
+Additionally, the YOLOv8 training process is supported by the following folders:
+- **`yolov8_traffic_model/`** - Training environment and dataset for the YOLOv8 model
+  - `create_empty_label_files.py` - Complete the labels for negative samples (in scenes without traffic lights)
+  - `dataset_split.py` - Split the dataset into training and validation sets with an 8:2 ratio
+  - `training_yolov8.py` - YOLOv8 training code
+
+## Getting Started
+### System Requirements
+-**Operating System**: Ubuntu 20.04 (either natively installed or via Windows Subsystem for Linux - WSL)
+
+-**ROS Version**: ROS Noetic
+
+-**Required Tools**:
+  - Standard ROS tools: `catkin`, `roscore`, etc.
+  - Git
+  - *Git LFS* (Large File Storage – required for downloading Unity binaries and large assets)
+    To install Git LFS, run:
+    
+    ```bash
+    sudo apt install git-lfs
+    git lfs install
+    ```
+### Dependencies Installation
+- Clone the repository
+```shell
+git clone https://gitlab.lrz.de/00000000014A0724/intro2ros_25_group20
+cd intro2ros_25_group20
 ```
-cd existing_repo
-git remote add origin https://gitlab.lrz.de/00000000014A0724/intro2ros_25_group20.git
-git branch -M main
-git push -uf origin main
+
+- Run the sh file to install all Prerequisites packages
+```shell
+chmod +x requirements.sh
+./requirements.sh
 ```
 
-## Integrate with your tools
+### Running the Simulation
+- Run the Setup Script
+The script ensures that required simulation files and scripts are executable:
+```bash
+bash src/setup_script.sh
+```
 
-- [ ] [Set up project integrations](https://gitlab.lrz.de/00000000014A0724/intro2ros_25_group20/-/settings/integrations)
+- Build the Workspace
+```bash
+catkin build
+```
+Upon successful build, `devel`, `build` and `logs` will be automatically generated in your workspace.
 
-## Collaborate with your team
+- Launch the Simulation
+```bash
+source devel/setup.bash
+roslaunch simulation simulation.launch
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### (Optional) Export the voxel grid as .bt and .ply files
+When the simulation is running, you can turn on another terminal and type this command to get .bt and .ply file of the current map.
+You can also turn the paramter `auto_export` in launch file `octomap_ply_exporter.launch` to True to export maps every time. But this is strongly not recommended because this will cause great lag.
+```bash
+rosservice call /export_octomap_ply
+```
+Read the message output on the terminal to check your exports.You can do this to visualize the .bt file in rviz:
+1. Open a terminal and run:
+```bash
+roscore
+```
+2. Open another terminal to load the .bt file:
+```bash
+rosrun octomap_server octomap_server_node /path_to_bt/
+```
+3. Visualize it in rviz. Choose Add by topics and add `MarkerArray`. Then you can see the colorful grids like the figure below.
+```bash
+rviz
+```
+![Occupancy grids](docs/figures/voxelgridmap.png)
 
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## The Project Assignment
+The detailed task description and submission requirements are available in the project PDF uploaded to Moodle. Please review that document carefully.
 
 ## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+If you encounter issues or have questions, please reach me via [my e-mail](mailto:jiaming.zhang@tum.de). I would love to help as much as I could :).
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

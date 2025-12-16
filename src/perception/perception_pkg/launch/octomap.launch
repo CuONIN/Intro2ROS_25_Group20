@@ -1,0 +1,41 @@
+<launch>
+  <arg name="name" default="OurCar" />
+
+  <node pkg="octomap_server" type="octomap_server_node" name="$(arg name)_octomap_server">
+
+    <param name="resolution" value="0.1" />
+    <param name="frame_id" value="world" />
+    <param name="sensor_model/max_range" value="25.0" />
+    <param name="base_frame_id" value="$(arg name)/true_body" />
+
+    <param name="occupancy_min_z" value="-1.0" />
+    <param name="occupancy_max_z" value="2.0" />
+    <param name="latch" value="false" />
+
+    <remap from="cloud_in" to="/Unity_ROS_message_Rx/OurCar/Sensors/DepthCamera/pointcloud" />
+    <remap from="/octomap_binary" to="/perception/octomap_binary" />  
+    <remap from="/octomap_full" to="/perception/octomap_full" />   
+    <remap from="/projected_map" to="/perception/projected_map" />   
+  </node>
+</launch>
+<!--
+  This launch file sets up an Octomap server node that listens to point cloud data
+  from a depth camera in the Unity simulation environment. It configures the server
+  with parameters such as resolution, frame ID, and sensor model settings.
+
+  The point cloud data is remapped from the topic:
+  /Unity_ROS_message_Rx/OurCar/Sensors/DepthCamera/pointcloud
+
+  The Octomap server publishes the octomap data to the following topics:
+  - /perception/octomap_binary
+  - /perception/octomap_full
+  - /perception/projected_map
+
+  To run this launch file, use the command:
+  roslaunch perception_pkg octomap.launch
+
+  Ensure that the Unity simulation is running and publishing the required point cloud data.
+  The Octomap server will process the point cloud data and create a 3D occupancy map
+  of the environment, which can be used for navigation and obstacle avoidance in robotic systems.
+  This setup is useful for applications such as autonomous navigation, mapping, and environment understanding.
+-->

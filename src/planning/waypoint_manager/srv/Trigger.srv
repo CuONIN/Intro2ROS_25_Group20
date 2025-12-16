@@ -1,0 +1,9 @@
+# Client actively requests the next waypoint, server returns waypoint information
+
+# Request part - empty, because client just triggers the request
+
+---
+# Response part - server returns result
+bool success                    # Whether the request was successful
+string message                  # Status message
+geometry_msgs/PoseStamped waypoint  # Next waypoint 

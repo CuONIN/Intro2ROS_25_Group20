@@ -1,0 +1,51 @@
+<launch>
+  <arg name="weights" default="$(find yolov8_ros)/weights/best2492.pt"/>
+
+  <!-- 设备：cpu / 0 / 1 ... -->
+  <arg name="device" default="cpu"/>
+
+  <arg name="line_thickness" default="3"/>
+  <arg name="view_image"     default="false"/>
+
+  
+  <!-- ========= 1. ROS topic ========= -->
+  <arg name="input_image_topic" default="/Unity_ROS_message_Rx/OurCar/Sensors/RGBCameraLeft/image_raw"/>
+  <arg name="depth_image_topic" default="/Unity_ROS_message_Rx/OurCar/Sensors/DepthCamera/image_raw"/>
+  <arg name="camera_info_topic"  default="/Unity_ROS_message_Rx/OurCar/Sensors/RGBCameraLeft/camera_info"/>
+  <!-- output topic -->
+  <arg name="output_topic"                 default="/perception/detections"/>
+  <arg name="output_traffic_state_topic"   default="/traffic_light_state"/>
+  <arg name="publish_image"                default="true"/>
+  <arg name="output_image_topic"           default="/perception/boundingbox_image"/>
+  <arg name="output_distance_topic"        default="/traffic_light_distance"/>
+
+  <!-- ========= 2. launch node ========= -->
+  
+  <node pkg="yolov8_ros"
+        type="yolov8_trafficlight_ros.py"
+        name="yolov8_trafficlight_ros"
+        output="screen">
+
+    <!-- Inference parameters -->
+    <param name="weights"               value="$(arg weights)"/>
+    <param name="device"                value="$(arg device)"/>
+
+    <param name="line_thickness"        value="$(arg line_thickness)"/>
+
+    <!-- ROS topics -->
+    <param name="input_image_topic"          value="$(arg input_image_topic)"/>
+    <param name="depth_image_topic"         value="$(arg depth_image_topic)"/>
+    <param name="output_topic"               value="$(arg output_topic)"/>
+    <param name="output_traffic_state_topic" value="$(arg output_traffic_state_topic)"/>
+    <param name="camera_info_topic"         value="$(arg camera_info_topic)"/>
+    <param name="output_distance_topic"     value="$(arg output_distance_topic)"/>
+    <!-- 可视化 -->
+    <param name="publish_image"  value="$(arg publish_image)"/>
+    <param name="view_image"     value="$(arg view_image)"/>
+    <param name="output_image_topic" value="$(arg output_image_topic)"/>
+    
+    <!-- Frame parameters -->
+    <param name="camera_frame" value="OurCar/Sensors/RGBCameraLeft"/>
+    <param name="vehicle_frame" value="base_link"/>
+  </node>
+</launch>

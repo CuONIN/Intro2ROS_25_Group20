@@ -8,7 +8,6 @@ find_package(catkin REQUIRED COMPONENTS
   std_msgs
   simulation
   geometry_msgs 
-  mav_msgs
   eigen_conversions
   tf_conversions
   geometry_msgs
@@ -26,7 +25,6 @@ catkin_package(
   simulation 
   roscpp 
   std_msgs
-  mav_msgs 
   tf
   eigen_conversions
   tf_conversions

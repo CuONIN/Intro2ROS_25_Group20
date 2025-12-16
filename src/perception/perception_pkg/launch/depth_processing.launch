@@ -1,0 +1,41 @@
+<launch>
+  <arg name="name" default="OurCar" />
+
+  <!-- Nodelet Manager -->
+  <node pkg="nodelet" type="nodelet" name="$(arg name)_nodelet_manager" args="manager" />
+
+  <!-- Point cloud generation from depth image -->
+  <node pkg="nodelet" type="nodelet" name="$(arg name)_pointcloud_nodelet"
+        args="load depth_image_proc/point_cloud_xyz $(arg name)_nodelet_manager">
+
+    <remap from="camera_info" to="/Unity_ROS_message_Rx/OurCar/Sensors/DepthCamera/camera_info"/>
+    <remap from="image_rect" to="/Unity_ROS_message_Rx/OurCar/Sensors/DepthCamera/image_raw"/>
+    <remap from="points" to="/Unity_ROS_message_Rx/OurCar/Sensors/DepthCamera/pointcloud"/>
+  </node>
+</launch>
+<!--
+  This launch file sets up a nodelet manager and a point cloud generation nodelet
+  that processes depth images from a camera in the Unity simulation environment.
+  It remaps the necessary topics to ensure the point cloud is published correctly.
+  The point cloud is published to the topic:
+  /Unity_ROS_message_Rx/OurCar/Sensors/DepthCamera/pointcloud
+
+   To run this launch file, use the command:
+  roslaunch perception_pkg depth_processing.launch
+  Ensure that the Unity simulation is running and publishing the required topics.
+  The point cloud will be generated from the depth images and made available for further processing.
+  This setup is useful for applications such as obstacle detection, environment mapping,
+  and navigation in robotic systems using depth perception.
+-->
+<!--  Make sure to have the depth_image_proc package installed in your ROS environment.
+  You can install it using:
+  sudo apt-get install ros-<distro>-depth-image-proc
+  Replace <distro> with your ROS distribution name (e.g., noetic, melodic, etc.).
+  This package provides tools for processing depth images and generating point clouds.
+  The point cloud generation nodelet will subscribe to the depth image and camera info topics,
+  and publish the resulting point cloud to the specified topic.
+  You can visualize the point cloud using tools like RViz or PCL (Point Cloud Library).
+  To visualize in RViz, add a PointCloud2 display and set the topic to:
+  /Unity_ROS_message_Rx/OurCar/Sensors/DepthCamera/pointcloud
+  This will allow you to see the 3D representation of the environment captured by the depth
+-->

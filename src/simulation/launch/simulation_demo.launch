@@ -32,7 +32,7 @@
             <remap from="image_rect" to="/Unity_ROS_message_Rx/OurCar/Sensors/DepthCamera/image_raw"/>
             <remap from="points" to="/perception/pcl/points"/>
       </node>
-
+      
       <!-- launch the visualization -->
       <node pkg="rviz" type="rviz" name="rviz" args="-d $(find simulation)/rviz/visualization.rviz" />
 

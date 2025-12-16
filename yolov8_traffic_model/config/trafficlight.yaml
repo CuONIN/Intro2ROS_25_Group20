@@ -1,0 +1,11 @@
+# Train/val/test sets:
+path: /home/dingyi/backup/i2ros/yolov8_traffic_model/datasets_320
+train: train/images
+val: val/images
+#test: test/images
+
+nc: 3
+names:
+  0: green
+  1: yellow
+  2: red
